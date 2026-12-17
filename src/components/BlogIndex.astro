@@ -1,0 +1,120 @@
+---
+// Blog listing with a "Topics" rail. Tag filtering uses real pages
+// (/blog/tags/<tag>/), so it works without JavaScript and links can be shared.
+import type { CollectionEntry } from 'astro:content';
+import PostRow from './PostRow.astro';
+import { withBase } from '../lib/site.mjs';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  tags: { slug: string; label: string; count: number }[];
+  total: number;
+  active?: string;
+}
+const { posts, tags, total, active } = Astro.props;
+---
+<div class="blog">
+  <aside class="rail" aria-labelledby="topics-title">
+    <p class="toc-title" id="topics-title">Topics</p>
+    <ul>
+      <li>
+        <a href={withBase('blog/')} aria-current={!active ? 'page' : undefined}>
+          <span>All posts</span><span class="n">{total}</span>
+        </a>
+      </li>
+      {
+        tags.map((t) => (
+          <li>
+            <a href={withBase(`blog/tags/${t.slug}/`)} aria-current={active === t.slug ? 'page' : undefined}>
+              <span>{t.label}</span>
+              <span class="n">{t.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+  <div class="posts">
+    {posts.map((p) => <PostRow post={p} />)}
+    {posts.length === 0 && <p class="meta">No posts yet.</p>}
+  </div>
+</div>
+<style>
+  .blog {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13.5rem;
+    grid-template-areas: 'posts rail';
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .posts {
+    grid-area: posts;
+    border-top: 1.5px solid var(--rule-strong);
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+  }
+  .rail {
+    grid-area: rail;
+    position: sticky;
+    top: 1.5rem;
+    border-left: 1px solid var(--rule);
+    padding-left: 1.25rem;
+  }
+  .rail ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rail a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    min-height: 2.4rem;
+    text-decoration: none;
+    color: var(--ink-2);
+    transition: color 0.2s var(--ease);
+  }
+  .rail a:hover,
+  .rail a[aria-current='page'] {
+    color: var(--accent);
+  }
+  .rail a[aria-current='page'] {
+    font-weight: 600;
+  }
+  .n {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+  /* Phones/tablets: topics become a wrapping row of pills above the posts. */
+  @media (max-width: 52rem) {
+    .blog {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'rail' 'posts';
+      gap: 1.5rem;
+    }
+    .rail {
+      position: static;
+      border-left: 0;
+      padding-left: 0;
+    }
+    .rail ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .rail a {
+      min-height: 2.5rem;
+      padding: 0.3rem 0.9rem;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      background: var(--surface);
+      gap: 0.5rem;
+      font-size: 0.92rem;
+    }
+    .rail a[aria-current='page'] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+  }
+</style>

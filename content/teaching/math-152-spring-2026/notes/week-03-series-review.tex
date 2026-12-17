@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\title{Week 3: A review of series}
+\author{Nazif Nafi}
+\date{Spring 2026 (placeholder notes)}
+\begin{document}
+\maketitle
+
+\emph{Placeholder notes written in LaTeX. Lecture notes can be .md or .tex files.}
+
+\section{Convergence}
+
+\begin{definition}
+The series $\sum_{n=1}^\infty a_n$ \emph{converges} if its partial sums
+$s_N = \sum_{n=1}^N a_n$ have a finite limit.
+\end{definition}
+
+\begin{theorem}[Geometric series]\label{thm:geom}
+For $\lvert r\rvert < 1$,
+\begin{equation}\label{eq:geom}
+  \sum_{n=0}^\infty r^n = \frac{1}{1-r}.
+\end{equation}
+\end{theorem}
+
+\section{Tests}
+
+\subsection{The ratio test}
+If $\lim_{n\to\infty} \lvert a_{n+1}/a_n\rvert = L < 1$, the series converges
+absolutely. Compare with \eqref{eq:geom}.
+
+\subsection{The integral test}
+If $f$ is positive and decreasing, $\sum f(n)$ and $\int_1^\infty f(x)\,dx$
+converge or diverge together. For example $\sum 1/n^p$ converges iff $p > 1$.
+\end{document}

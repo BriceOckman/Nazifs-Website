@@ -1,0 +1,134 @@
+---
+// Polaroid photo stack for the home page. Photos come from
+// public/images/headshots/, ordered by file name; click/tap/Enter cycles them.
+// Alt text comes from the file name: "02-at-the-board.jpg" -> "At the board".
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, withBase, site } from '../lib/site.mjs';
+import { naturalCompare } from '../lib/entries.mjs';
+
+const dir = path.join(ROOT, 'public', 'images', 'headshots');
+const photos = fs.existsSync(dir)
+  ? fs
+      .readdirSync(dir)
+      .filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f) && !f.startsWith('.') && !f.startsWith('_'))
+      .sort(naturalCompare)
+  : [];
+const altFor = (f: string) => {
+  const words = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
+  return words ? `${site.name}: ${words.charAt(0).toUpperCase()}${words.slice(1)}` : `Photo of ${site.name}`;
+};
+const tilts = [-4, 3.5, -1.5, 5, -3, 2];
+---
+{
+  photos.length > 0 && (
+    <div class="stack-wrap" data-stack-wrap>
+      <button class="stack" type="button" data-stack disabled={photos.length < 2} aria-label={photos.length > 1 ? 'Show next photo' : undefined}>
+        {photos.map((f, i) => (
+          <span class="polaroid" data-pos={i} style={`--pos:${i}; --tilt:${tilts[i % tilts.length]}deg`}>
+            <img src={withBase(`images/headshots/${f}`)} alt={altFor(f)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" fetchpriority={i === 0 ? 'high' : undefined} />
+          </span>
+        ))}
+      </button>
+      {photos.length > 1 && (
+        <p class="hint">
+          <span data-stack-status aria-live="polite">Photo 1 of {photos.length}</span> · tap to shuffle
+        </p>
+      )}
+    </div>
+  )
+}
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-stack]')) {
+    const cards = [...btn.querySelectorAll<HTMLElement>('.polaroid')];
+    const status = btn.parentElement?.querySelector('[data-stack-status]');
+    const n = cards.length;
+    let shown = 0;
+    let busy = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    btn.addEventListener('click', () => {
+      if (busy || n < 2) return;
+      busy = true;
+      const top = cards.find((c) => c.dataset.pos === '0');
+      top?.classList.add('leaving');
+      setTimeout(
+        () => {
+          for (const c of cards) {
+            const pos = (Number(c.dataset.pos) - 1 + n) % n;
+            c.dataset.pos = String(pos);
+            c.style.setProperty('--pos', String(pos));
+          }
+          top?.classList.remove('leaving');
+          shown = (shown + 1) % n;
+          if (status) status.textContent = `Photo ${shown + 1} of ${n}`;
+          busy = false;
+        },
+        reduce ? 0 : 260,
+      );
+    });
+  }
+</script>
+
+<style>
+  .stack-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .stack {
+    position: relative;
+    width: clamp(13.5rem, 26vw, 19rem);
+    aspect-ratio: 4 / 5.2;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .stack:disabled {
+    cursor: default;
+  }
+  .polaroid {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0.6rem 0.6rem 2.6rem;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgb(31 26 23 / 0.08), 0 14px 30px -14px rgb(31 26 23 / 0.45);
+    transform: translate(calc(var(--pos) * 7px), calc(var(--pos) * -5px)) rotate(var(--tilt));
+    z-index: calc(20 - var(--pos));
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+  }
+  .polaroid[data-pos='0'] {
+    transform: rotate(calc(var(--tilt) * 0.5));
+  }
+  .polaroid.leaving {
+    transform: translate(70%, -8%) rotate(14deg);
+    z-index: 30;
+  }
+  .polaroid img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--placeholder);
+    border-radius: 2px;
+  }
+  .stack:hover .polaroid[data-pos='0'] {
+    transform: rotate(calc(var(--tilt) * 0.5)) translateY(-4px);
+  }
+  .hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid,
+    .polaroid.leaving {
+      transition: none;
+    }
+  }
+</style>

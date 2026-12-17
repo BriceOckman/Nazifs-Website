@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogIndex from '../../components/BlogIndex.astro';
+import { getPublished, byDateDesc, collectTags } from '../../lib/content';
+
+const posts = (await getPublished('blog')).sort(byDateDesc);
+const tags = collectTags(posts);
+---
+<BaseLayout title="Blog" description="Notes and short essays on mathematics and teaching.">
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">Blog</h1>
+      <p class="page-lede">Notes, short proofs, and things I learned along the way.</p>
+    </header>
+    <BlogIndex posts={posts} tags={tags} total={posts.length} />
+  </div>
+</BaseLayout>

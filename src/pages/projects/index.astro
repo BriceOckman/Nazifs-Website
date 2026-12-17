@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getPublished, byDateDesc } from '../../lib/content';
+
+const projects = (await getPublished('projects')).sort(byDateDesc);
+const ongoing = projects.filter((p) => p.data.status === 'ongoing');
+const past = projects.filter((p) => p.data.status === 'past');
+---
+<BaseLayout title="Projects" description="Research projects, publications and talks.">
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">Projects</h1>
+      <p class="page-lede">Papers and talks — current work first, then finished projects.</p>
+    </header>
+    {
+      ongoing.length > 0 && (
+        <section class="section" aria-labelledby="ongoing">
+          <div class="section-head">
+            <h2 id="ongoing">Ongoing projects</h2>
+            <span class="count">{ongoing.length}</span>
+          </div>
+          <div class="grid grid--2">
+            {ongoing.map((p) => (
+              <ProjectCard project={p} size="large" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      past.length > 0 && (
+        <section class="section" aria-labelledby="past">
+          <div class="section-head">
+            <h2 id="past">Past projects</h2>
+            <span class="count">{past.length}</span>
+          </div>
+          <div class="grid grid--3">
+            {past.map((p) => (
+              <ProjectCard project={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {projects.length === 0 && <p class="meta">No projects yet.</p>}
+  </div>
+</BaseLayout>

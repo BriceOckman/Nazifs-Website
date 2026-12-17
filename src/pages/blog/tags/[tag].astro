@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogIndex from '../../../components/BlogIndex.astro';
+import Icon from '../../../components/Icon.astro';
+import { getPublished, byDateDesc, collectTags, tagSlug } from '../../../lib/content';
+import { withBase } from '../../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const posts = (await getPublished('blog')).sort(byDateDesc);
+  const tags = collectTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag, tags, total: posts.length, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === tag.slug)) },
+  }));
+}
+const { tag, tags, total, posts } = Astro.props;
+---
+<BaseLayout title={`Posts about ${tag.label}`} description={`Blog posts tagged “${tag.label}”.`}>
+  <div class="container">
+    <header class="page-head">
+      <a class="back-link" href={withBase('blog/')}><Icon name="arrow-left" /> All posts</a>
+      <h1 class="page-title">{tag.label}</h1>
+      <p class="page-lede">{posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged “{tag.label}”.</p>
+    </header>
+    <BlogIndex posts={posts} tags={tags} total={total} active={tag.slug} />
+  </div>
+</BaseLayout>

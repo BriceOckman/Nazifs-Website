@@ -1,0 +1,70 @@
+---
+// Table of contents block (left hairline). Highlights the section in view.
+export interface TocItem {
+  href: string;
+  label: string;
+  num?: string;
+  children?: TocItem[];
+}
+interface Props {
+  items: TocItem[];
+  title?: string;
+}
+const { items, title = 'Contents' } = Astro.props;
+---
+{
+  items.length > 0 && (
+    <nav class="toc" aria-label={title} data-toc>
+      <p class="toc-title">{title}</p>
+      <ol>
+        {items.map((item) => (
+          <li>
+            <a href={item.href}>
+              {item.num && <span class="num">{item.num}</span>}
+              <span>{item.label}</span>
+            </a>
+            {item.children && item.children.length > 0 && (
+              <ol>
+                {item.children.map((c) => (
+                  <li>
+                    <a href={c.href}>
+                      {c.num && <span class="num">{c.num}</span>}
+                      <span>{c.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  const toc = document.querySelector('[data-toc]');
+  if (toc && 'IntersectionObserver' in window) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const targets = links
+      .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .filter((el): el is HTMLElement => !!el);
+    const visible = new Set<Element>();
+    const update = () => {
+      const current = targets.find((t) => visible.has(t));
+      for (const a of links) {
+        const on = !!current && a.hash.slice(1) === current.id;
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+        update();
+      },
+      { rootMargin: '0px 0px -65% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+</script>

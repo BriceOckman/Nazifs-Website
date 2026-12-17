@@ -1,0 +1,94 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{Spectral gaps of random regular graphs}
+\author{Nazif Nafi}
+\author{A. Placeholder-Coauthor}
+\date{September 2026 (placeholder draft)}
+
+\begin{document}
+\begin{abstract}
+\emph{This is placeholder text demonstrating the LaTeX-to-web pipeline.}
+Let $G$ be a uniformly random $d$-regular graph on $n$ vertices. We show that
+with high probability $\lambda_2(G) \le 2\sqrt{d-1} + \varepsilon$ for every
+fixed $\varepsilon > 0$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A graph is \emph{$d$-regular} if every vertex has exactly $d$ neighbours. Its
+adjacency matrix $A$ has largest eigenvalue $\lambda_1 = d$, and we write
+\begin{equation}\label{eq:lambda}
+  \lambda(G) = \max\{\lvert\lambda_2\rvert, \lvert\lambda_n\rvert\}.
+\end{equation}
+The quantity in \eqref{eq:lambda} controls expansion \cite{placeholder2020}.
+
+\begin{definition}\label{def:ramanujan}
+A $d$-regular graph is \emph{Ramanujan} if $\lambda(G) \le 2\sqrt{d-1}$.
+\end{definition}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+For every fixed $d \ge 3$ and $\varepsilon > 0$,
+\[
+  \Prob\bigl[\lambda(G) \le 2\sqrt{d-1} + \varepsilon\bigr] \to 1
+  \quad\text{as } n \to \infty.
+\]
+\end{theorem}
+
+\section{The trace method}\label{sec:trace}
+
+For an even integer $k$ we have
+\begin{align}
+  \E\bigl[\operatorname{tr} A^k\bigr] &= \sum_{i=1}^n \E\bigl[\lambda_i^k\bigr] \label{eq:trace}\\
+  &\ge d^k + \E\bigl[\lambda(G)^k\bigr]. \label{eq:lower}
+\end{align}
+Combining \eqref{eq:trace} and \eqref{eq:lower} with Markov's inequality
+reduces Theorem~\ref{thm:main} to counting closed walks.
+
+\begin{lemma}\label{lem:walks}
+The number of closed non-backtracking walks of length $k$ is at most
+$n (d-1)^{k/2} k^{C}$ for an absolute constant $C$.
+\end{lemma}
+
+\begin{proof}
+Encode each walk by its sequence of new edges and count the encodings; see
+\cite{example2018} for the standard argument.
+\end{proof}
+
+\subsection{A figure}
+
+Figures are included as images. TikZ diagrams should be exported to PNG/SVG
+first; the PDF always keeps the original.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figure-spectrum.png}
+  \caption{Placeholder plot of an eigenvalue distribution.}
+\end{figure}
+
+\section{Conclusion}
+
+\begin{corollary}
+Almost every $d$-regular graph is nearly Ramanujan in the sense of
+Definition~\ref{def:ramanujan}.
+\end{corollary}
+
+\begin{remark}
+All results above are placeholders.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

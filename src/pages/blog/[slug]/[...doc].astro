@@ -1,0 +1,23 @@
+---
+// Full page for each .md/.tex/.txt file inside content/blog/<slug>/ (except index.md).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DocumentView from '../../../components/DocumentView.astro';
+import { getPublished, getDocPages } from '../../../lib/content';
+import { withBase } from '../../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const entries = await getPublished('blog');
+  const paths = [];
+  for (const entry of entries) {
+    for (const doc of await getDocPages('blog', entry.id)) {
+      paths.push({ params: { slug: entry.id, doc: doc.file.stem }, props: { entry, doc } });
+    }
+  }
+  return paths;
+}
+
+const { entry, doc } = Astro.props;
+---
+<BaseLayout title={`${doc.title} · ${entry.data.title}`} description={doc.summary ?? `${doc.title} — ${entry.data.title}`} type="article">
+  <DocumentView doc={doc} parentTitle={entry.data.title} parentUrl={withBase(`blog/${entry.id}/`)} />
+</BaseLayout>

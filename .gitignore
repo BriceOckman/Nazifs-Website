@@ -1,0 +1,44 @@
+# Build output and caches
+dist/
+.astro/
+node_modules/
+.npm/
+*.tsbuildinfo
+.cache/
+
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+credentials.json
+secrets.*
+
+# Logs and OS/editor clutter
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+._*
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+
+# LaTeX build by-products (keep .tex, .bib and the final .pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.run.xml
+*-blx.bib

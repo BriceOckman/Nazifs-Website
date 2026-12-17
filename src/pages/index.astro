@@ -1,0 +1,88 @@
+---
+// Home: eyebrow + name + bio (text of content/home.md before its first "##"),
+// photo stack, then the rest of home.md as a two-column section.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoStack from '../components/PhotoStack.astro';
+import { site } from '../lib/site.mjs';
+
+const home = await getEntry('home', 'home');
+const html = home?.rendered?.html ?? '';
+const split = html.search(/<h2[\s>]/);
+const bio = split === -1 ? html : html.slice(0, split);
+const rest = split === -1 ? '' : html.slice(split);
+---
+<BaseLayout>
+  <section class="container hero">
+    <div class="hero-text">
+      <p class="eyebrow">{site.eyebrow}</p>
+      <h1 class="name">{site.name}</h1>
+      <div class="prose bio" set:html={bio} />
+    </div>
+    <div class="hero-photos">
+      <PhotoStack />
+    </div>
+  </section>
+  {
+    rest && (
+      <section class="container explain">
+        <div class="prose columns" set:html={rest} />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(2.5rem, 8vw, 6rem) clamp(2.5rem, 7vw, 5rem);
+  }
+  .name {
+    font-size: clamp(3.1rem, 9vw, 6rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    margin: 0.9rem 0 1.5rem;
+  }
+  .bio {
+    font-size: clamp(1.15rem, 1.8vw, 1.3rem);
+    color: var(--ink);
+    max-width: 36rem;
+  }
+  .hero-photos {
+    display: flex;
+    justify-content: center;
+  }
+  .columns {
+    border-top: 1px solid var(--rule);
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .columns {
+    max-width: none;
+    columns: 2 22rem;
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+  .columns :global(h2) {
+    column-span: all;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 400;
+    margin: 0 0 1.25rem;
+  }
+  .columns :global(h2:not(:first-child)) {
+    margin-top: 2.5rem;
+  }
+  .columns :global(p) {
+    break-inside: avoid-column;
+  }
+  @media (max-width: 52rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .hero-photos {
+      order: -1;
+    }
+  }
+</style>

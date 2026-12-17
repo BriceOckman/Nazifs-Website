@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site.mjs';
+---
+<BaseLayout title="Page not found">
+  <div class="container page-head">
+    <p class="eyebrow">404</p>
+    <h1 class="page-title">This page doesn’t exist.</h1>
+    <p class="page-lede">It may have moved or been renamed. Try one of these instead:</p>
+    <div class="btn-row" style="margin-top:1.5rem">
+      <a class="btn btn--primary" href={withBase('')}>Home</a>
+      <a class="btn" href={withBase('teaching/')}>Teaching</a>
+      <a class="btn" href={withBase('projects/')}>Projects</a>
+      <a class="btn" href={withBase('blog/')}>Blog</a>
+    </div>
+  </div>
+</BaseLayout>
