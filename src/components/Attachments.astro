@@ -1,0 +1,59 @@
+---
+// Downloadable files of an entry: PDFs get an embedded viewer, .docx files a
+// converted preview, everything else a download button.
+import Icon from './Icon.astro';
+import type { Attachment } from '../lib/content';
+
+interface Props {
+  items: Attachment[];
+  /** Embed PDFs inline (true on most pages). */
+  embed?: boolean;
+  /** Extra text per file, e.g. homework due dates. */
+  notes?: Record<string, string>;
+}
+const { items, embed = true, notes = {} } = Astro.props;
+const label = (a: Attachment) => (a.kind === 'pdf' ? 'PDF' : a.kind === 'docx' ? 'Word document' : a.file.ext.slice(1).toUpperCase());
+---
+<ul class="files">
+  {
+    items.map((a) => (
+      <li class="file-item">
+        <div class="file-row">
+          <div class="file-main">
+            <a class="file-name" href={a.url} target={a.kind === 'pdf' ? '_blank' : undefined} rel={a.kind === 'pdf' ? 'noopener' : undefined}>
+              {a.title}
+            </a>
+            <span class="file-meta">
+              {label(a)} · {a.size}
+              {notes[a.file.rel] && <> · {notes[a.file.rel]}</>}
+            </span>
+          </div>
+          <div class="file-actions">
+            {a.kind === 'pdf' && (
+              <a class="btn" href={a.url} target="_blank" rel="noopener">
+                <Icon name="external" /> Open
+              </a>
+            )}
+            <a class="btn" href={a.url} download={a.file.name}>
+              <Icon name="download" /> Download<span class="visually-hidden"> {a.title}</span>
+            </a>
+          </div>
+        </div>
+        {a.kind === 'pdf' && embed && <iframe class="pdf-frame" src={a.url} title={`${a.title} (PDF)`} loading="lazy" />}
+        {a.kind === 'docx' && a.preview && (
+          <div class="prose docx-preview" tabindex="0" role="region" aria-label={`Preview of ${a.title}`} set:html={a.preview} />
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .file-item:has(.pdf-frame, .docx-preview) {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .file-item:has(.pdf-frame, .docx-preview) .file-row {
+    border-bottom: 0;
+  }
+</style>

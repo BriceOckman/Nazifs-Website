@@ -1,0 +1,154 @@
+---
+// Full page for a document inside an entry folder:
+//   .md  -> Markdown with math and theorem blocks
+//   .tex -> converted by Pandoc at build time (original .tex + PDF downloadable)
+//   .txt -> plain text
+import fs from 'node:fs';
+import { getCollection, render } from 'astro:content';
+import Toc, { type TocItem } from './Toc.astro';
+import Icon from './Icon.astro';
+import FormattedDate from './FormattedDate.astro';
+import { convertDocument } from '../lib/pandoc.mjs';
+import { assetResolver, type DocPage } from '../lib/content';
+import { fileUrl, formatSize } from '../lib/entries.mjs';
+
+interface Props {
+  doc: DocPage;
+  parentTitle: string;
+  parentUrl: string;
+}
+const { doc, parentTitle, parentUrl } = Astro.props;
+const { collection, slug, file } = doc;
+
+let toc: TocItem[] = [];
+let Content: any = null;
+let tex: ReturnType<typeof convertDocument> | null = null;
+let text = '';
+let date: Date | undefined;
+
+if (file.ext === '.md') {
+  const entry = (await getCollection('docs')).find((e) => e.id === `${collection}/${slug}/${file.stem}`);
+  if (!entry) throw new Error(`Document not found in collection: ${file.rel}`);
+  const r = await render(entry);
+  Content = r.Content;
+  date = entry.data.date;
+  toc = nest(r.headings.filter((h) => h.depth <= 3).map((h) => ({ depth: h.depth, slug: h.slug, text: h.text })));
+} else if (file.ext === '.tex') {
+  tex = convertDocument(file.abs, { resolveAsset: assetResolver(collection, slug, file.abs) });
+  toc = nest(tex.headings.map((h) => ({ depth: h.depth, slug: h.slug, text: h.text, num: h.number })));
+} else {
+  text = fs.readFileSync(file.abs, 'utf8');
+}
+
+function nest(hs: { depth: number; slug: string; text: string; num?: string }[]): TocItem[] {
+  const out: TocItem[] = [];
+  for (const h of hs) {
+    const item = { href: `#${h.slug}`, label: h.text, num: h.num, children: [] as TocItem[] };
+    if (h.depth === 2 || !out.length) out.push(item);
+    else out[out.length - 1].children!.push(item);
+  }
+  return out;
+}
+---
+<div class="container doc">
+  <a class="back-link" href={parentUrl}><Icon name="arrow-left" /> {parentTitle}</a>
+  <header class="doc-head">
+    {tex?.title ? <h1 class="detail-title" set:html={tex.title} /> : <h1 class="detail-title">{doc.title}</h1>}
+    {tex && tex.authors.length > 0 && <p class="detail-sub">{tex.authors.join(', ')}{tex.date && ` · ${tex.date}`}</p>}
+    {date && <p class="detail-sub"><FormattedDate date={date} /></p>}
+    <div class="btn-row">
+      {
+        doc.pdf && (
+          <a class="btn btn--primary" href={fileUrl(collection, slug, doc.pdf.rel)} target="_blank" rel="noopener">
+            <Icon name="file" /> PDF <span class="sz">{formatSize(doc.pdf.size)}</span>
+          </a>
+        )
+      }
+      {
+        file.ext !== '.md' && (
+          <a class="btn" href={fileUrl(collection, slug, file.rel)} download={file.name}>
+            <Icon name="download" /> {file.ext === '.tex' ? 'LaTeX source' : 'Download'} <span class="sz">{formatSize(file.size)}</span>
+          </a>
+        )
+      }
+    </div>
+    {
+      file.ext === '.tex' && (
+        <p class="note">
+          Converted automatically from LaTeX for reading on the web.{doc.pdf ? ' The PDF is the authoritative version.' : ''}
+        </p>
+      )
+    }
+  </header>
+
+  {toc.length > 1 && <Toc items={toc} />}
+
+  {
+    tex?.abstract && (
+      <section class="abstract" aria-label="Abstract">
+        <p class="toc-title">Abstract</p>
+        <div class="prose" set:html={tex.abstract} />
+      </section>
+    )
+  }
+  {tex && <article class="prose tex-body" set:html={tex.html} />}
+  {
+    Content && (
+      <article class="prose">
+        <Content />
+      </article>
+    )
+  }
+  {file.ext === '.txt' && <pre class="plain-text">{text}</pre>}
+</div>
+
+<style>
+  .doc-head {
+    padding-block: 1rem clamp(1.5rem, 4vw, 2.25rem);
+    max-width: var(--reading);
+  }
+  .doc-head .btn-row {
+    margin-top: 1.25rem;
+  }
+  .sz {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+  .note {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    margin: 0.9rem 0 0;
+  }
+  .abstract {
+    max-width: var(--reading);
+    margin-bottom: 2.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .abstract .prose {
+    font-size: 1.08rem;
+  }
+  .abstract .prose :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .tex-body :global(h2 .header-section-number),
+  .tex-body :global(h3 .header-section-number) {
+    color: var(--accent);
+    margin-right: 0.5rem;
+  }
+  .plain-text {
+    max-width: var(--reading);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin: 0;
+  }
+</style>

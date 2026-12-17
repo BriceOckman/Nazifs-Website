@@ -1,0 +1,45 @@
+---
+// Links to the rendered pages of .md/.tex/.txt documents in an entry folder.
+import Icon from './Icon.astro';
+import type { DocPage } from '../lib/content';
+import { fileUrl, formatSize } from '../lib/entries.mjs';
+
+interface Props {
+  docs: DocPage[];
+}
+const { docs } = Astro.props;
+const kind = (d: DocPage) => (d.file.ext === '.tex' ? 'LaTeX · full text' : d.file.ext === '.txt' ? 'Plain text' : 'Notes');
+---
+<ul class="files">
+  {
+    docs.map((d) => (
+      <li class="file-row">
+        <div class="file-main">
+          <a class="file-name" href={d.url}>
+            {d.title}
+          </a>
+          <span class="file-meta">
+            {kind(d)}
+            {d.summary && <> · {d.summary}</>}
+          </span>
+        </div>
+        <div class="file-actions">
+          <a class="btn" href={d.url}>
+            <Icon name="book" /> Read<span class="visually-hidden"> {d.title}</span>
+          </a>
+          {d.pdf && (
+            <a class="btn" href={fileUrl(d.collection, d.slug, d.pdf.rel)} download={d.pdf.name}>
+              <Icon name="download" /> PDF <span class="file-size">{formatSize(d.pdf.size)}</span>
+            </a>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+<style>
+  .file-size {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+</style>

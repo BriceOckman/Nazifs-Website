@@ -1,0 +1,157 @@
+---
+// Class page: Description (index.md body) / Syllabus (syllabus.pdf) /
+// Notes (notes/ folder) / Homework (homework/ folder) / other files.
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Media from '../../../components/Media.astro';
+import Toc, { type TocItem } from '../../../components/Toc.astro';
+import Attachments from '../../../components/Attachments.astro';
+import DocList from '../../../components/DocList.astro';
+import Icon from '../../../components/Icon.astro';
+import { getPublished, getDocPages, getAttachments } from '../../../lib/content';
+import { withBase } from '../../../lib/site.mjs';
+import { fileUrl, naturalCompare } from '../../../lib/entries.mjs';
+
+export async function getStaticPaths() {
+  const courses = await getPublished('teaching');
+  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+}
+
+const { course } = Astro.props;
+const d = course.data;
+const { Content, headings } = await render(course);
+
+const docs = await getDocPages('teaching', course.id);
+const atts = getAttachments('teaching', course.id);
+const isSyllabus = (stem: string) => stem === 'syllabus';
+
+const syllabusDocs = docs.filter((x) => x.file.folder === '' && isSyllabus(x.file.stem));
+const syllabusAtts = atts.filter((a) => a.file.folder === '' && isSyllabus(a.file.stem));
+const noteDocs = docs.filter((x) => x.file.folder === 'notes');
+const noteAtts = atts.filter((a) => a.file.folder === 'notes');
+
+// Homework: pages and files in homework/, titles/due dates optionally set in index.md.
+const fmt = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const override = (rel: string) => d.homework.find((h) => h.file === rel || `homework/${h.file}` === rel);
+const homework = [
+  ...docs
+    .filter((x) => x.file.folder === 'homework')
+    .map((x) => ({ rel: x.file.rel, title: x.title, href: x.url, kind: x.file.ext === '.tex' ? 'LaTeX' : 'Page', download: x.pdf ? fileUrl('teaching', course.id, x.pdf.rel) : undefined, external: false })),
+  ...atts
+    .filter((a) => a.file.folder === 'homework')
+    .map((a) => ({ rel: a.file.rel, title: a.title, href: a.url, kind: `${a.kind === 'pdf' ? 'PDF' : a.file.ext.slice(1).toUpperCase()} · ${a.size}`, download: a.url, external: a.kind === 'pdf' })),
+]
+  .map((h) => {
+    const o = override(h.rel);
+    return { ...h, title: o?.title ?? h.title, due: o?.due };
+  })
+  .sort((a, b) => naturalCompare(a.rel, b.rel));
+
+const otherDocs = docs.filter((x) => !['notes', 'homework'].includes(x.file.folder) && !(x.file.folder === '' && isSyllabus(x.file.stem)));
+const otherAtts = atts.filter((a) => !['notes', 'homework'].includes(a.file.folder) && !(a.file.folder === '' && isSyllabus(a.file.stem)));
+
+const toc: TocItem[] = [
+  { href: '#description', label: 'Description', children: headings.filter((h) => h.depth === 2).map((h) => ({ href: `#${h.slug}`, label: h.text })) },
+];
+if (syllabusDocs.length || syllabusAtts.length) toc.push({ href: '#syllabus', label: 'Syllabus' });
+if (noteDocs.length || noteAtts.length)
+  toc.push({ href: '#notes', label: 'Notes', children: [...noteDocs.map((n) => ({ href: n.url, label: n.title }))] });
+if (homework.length) toc.push({ href: '#homework', label: 'Homework', children: homework.map((h) => ({ href: h.href, label: h.title })) });
+if (otherDocs.length || otherAtts.length) toc.push({ href: '#files', label: 'Files' });
+---
+<BaseLayout title={`${d.number}: ${d.name}`} description={d.summary ?? `${d.number} ${d.name}, ${d.term} ${d.year}.`} image={d.image?.src}>
+  <div class="container">
+    <a class="back-link" href={withBase('teaching/')}><Icon name="arrow-left" /> All teaching</a>
+    <header class="detail-head">
+      <div class="thumb"><Media image={d.image} alt={d.image_alt} label={d.number} widths={[200, 400]} sizes="140px" loading="eager" /></div>
+      <div>
+        <h1 class="detail-title class-title"><span class="class-num">{d.number}</span> {d.name}</h1>
+        <p class="detail-sub">{d.term} {d.year}{d.role && <> · <em>{d.role}</em></>}</p>
+      </div>
+    </header>
+
+    <Toc items={toc} />
+
+    <section id="description" class="doc-section" aria-labelledby="description-h">
+      <h2 id="description-h">Description</h2>
+      <div class="prose"><Content /></div>
+    </section>
+
+    {
+      (syllabusDocs.length > 0 || syllabusAtts.length > 0) && (
+        <section id="syllabus" class="doc-section" aria-labelledby="syllabus-h">
+          <h2 id="syllabus-h">Syllabus</h2>
+          {syllabusDocs.length > 0 && <DocList docs={syllabusDocs} />}
+          {syllabusAtts.length > 0 && <Attachments items={syllabusAtts} />}
+        </section>
+      )
+    }
+
+    {
+      (noteDocs.length > 0 || noteAtts.length > 0) && (
+        <section id="notes" class="doc-section" aria-labelledby="notes-h">
+          <h2 id="notes-h">Notes</h2>
+          {noteDocs.length > 0 && <DocList docs={noteDocs} />}
+          {noteAtts.length > 0 && <Attachments items={noteAtts} embed={false} />}
+        </section>
+      )
+    }
+
+    {
+      homework.length > 0 && (
+        <section id="homework" class="doc-section" aria-labelledby="homework-h">
+          <h2 id="homework-h">Homework</h2>
+          <ul class="files">
+            {homework.map((h) => (
+              <li class="file-row">
+                <div class="file-main">
+                  <a class="file-name" href={h.href} target={h.external ? '_blank' : undefined} rel={h.external ? 'noopener' : undefined}>
+                    {h.title}
+                  </a>
+                  <span class="file-meta">
+                    {h.kind}
+                    {h.due && (
+                      <>
+                        {' '}
+                        · <span class="due">Due {fmt(h.due)}</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div class="file-actions">
+                  <a class="btn" href={h.href} target={h.external ? '_blank' : undefined} rel={h.external ? 'noopener' : undefined}>
+                    <Icon name={h.external ? 'external' : 'book'} /> Open<span class="visually-hidden"> {h.title}</span>
+                  </a>
+                  {h.download && (
+                    <a class="btn" href={h.download} download>
+                      <Icon name="download" /> Download<span class="visually-hidden"> {h.title}</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      (otherDocs.length > 0 || otherAtts.length > 0) && (
+        <section id="files" class="doc-section" aria-labelledby="files-h">
+          <h2 id="files-h">Files</h2>
+          {otherDocs.length > 0 && <DocList docs={otherDocs} />}
+          {otherAtts.length > 0 && <Attachments items={otherAtts} />}
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+<style>
+  .class-num {
+    color: var(--accent);
+  }
+  .due {
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

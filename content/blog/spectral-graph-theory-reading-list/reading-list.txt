@@ -1,0 +1,19 @@
+SPECTRAL GRAPH THEORY — A READING LIST (placeholder)
+=====================================================
+
+This is a plain-text file. Files ending in .txt become simple pages on the
+site, and the original file is still downloadable.
+
+1. A first textbook on algebraic graph theory (placeholder title)
+   Start with the chapters on adjacency matrices and eigenvalues.
+
+2. Lecture notes on expander graphs (placeholder title)
+   Gentle introduction to spectral gaps and mixing.
+
+3. A survey of Ramanujan graphs (placeholder title)
+   What "optimal" expansion means and how it is achieved.
+
+4. Notes on the Laplacian and random walks (placeholder title)
+   Connects eigenvalues to hitting times and electrical networks.
+
+Suggested order: 1 -> 2 -> 4 -> 3.

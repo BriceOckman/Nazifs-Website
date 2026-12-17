@@ -1,0 +1,839 @@
+/* ==========================================================================
+   Design tokens — warm cream editorial, single maroon accent, hairline rules.
+   Change colors/fonts here only; components use these variables.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #faf7f0;
+  --surface: #ffffff;
+  --surface-2: #f4efe6;
+  --placeholder: #efe6d8;
+  --ink: #1f1a17;
+  --ink-2: #5e544b;
+  --rule: #e2d8c8;
+  --rule-strong: #1f1a17;
+  --accent: #7a1f2b;
+  --accent-soft: #f5e9e7;
+  --focus: #7a1f2b;
+  --shadow: 0 1px 2px rgb(31 26 23 / 0.04), 0 8px 24px -12px rgb(31 26 23 / 0.18);
+
+  --font-serif: 'Newsreader Variable', 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --container: 68rem;
+  --reading: 45rem;
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --radius: 8px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1715;
+  --surface: #24201c;
+  --surface-2: #2a2521;
+  --placeholder: #322b25;
+  --ink: #f2ece2;
+  --ink-2: #b8ac9d;
+  --rule: #3a332d;
+  --rule-strong: #d9cfc1;
+  --accent: #e8a0a8;
+  --accent-soft: #3a2328;
+  --focus: #e8a0a8;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+}
+
+/* ========================= Base ========================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+main {
+  flex: 1;
+}
+img,
+svg,
+video,
+iframe {
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0;
+}
+p {
+  text-wrap: pretty;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 1rem;
+  color: var(--bg);
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ========================= Shared UI ========================= */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+.meta {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.page-head {
+  padding-block: clamp(2.5rem, 7vw, 4.5rem) clamp(1.5rem, 4vw, 2.5rem);
+}
+.page-title {
+  font-size: clamp(2.4rem, 6vw, 3.75rem);
+  font-weight: 400;
+}
+.page-lede {
+  max-width: 40rem;
+  color: var(--ink-2);
+  font-size: 1.1rem;
+  margin: 0.75rem 0 0;
+}
+
+/* Section heading sitting on a full-width dark rule. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding-bottom: 0.6rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+.section-head h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+  font-weight: 400;
+}
+.section-head .count {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.section {
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.38rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pill--accent {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pill--outline {
+  border-color: currentColor;
+  color: var(--accent);
+  background: transparent;
+}
+a.pill {
+  min-height: 2rem;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+a.pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.95rem/1.2 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.btn--primary:hover {
+  color: var(--bg);
+  filter: brightness(1.1);
+}
+.btn svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  min-height: 2.75rem;
+}
+.back-link:hover {
+  color: var(--accent);
+}
+.back-link svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.2s var(--ease);
+}
+.back-link:hover svg {
+  transform: translateX(-3px);
+}
+
+/* Placeholder art for cards without an image. */
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background-color: var(--placeholder);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  color: var(--ink-2);
+  overflow: hidden;
+}
+.art span {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-style: italic;
+  background: var(--placeholder);
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+}
+
+/* ========================= Cards ========================= */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  color: inherit;
+}
+.card:hover .card-title {
+  color: var(--accent);
+}
+.card-media {
+  background: var(--placeholder);
+  overflow: hidden;
+}
+.card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.card:hover .card-media img {
+  transform: scale(1.03);
+}
+.card-body {
+  padding: 1.1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  transition: color 0.2s var(--ease);
+}
+.card-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.98rem;
+}
+/* Whole-card link: the title link stretches over the card. */
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.card-link {
+  text-decoration: none;
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.grid {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+.grid--3 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+}
+.grid--2 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+
+/* ========================= Detail pages (class, project) ========================= */
+.detail-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  align-items: center;
+  padding-block: clamp(1rem, 3vw, 1.5rem) clamp(1.5rem, 4vw, 2.25rem);
+}
+.thumb {
+  width: clamp(5.5rem, 16vw, 8.5rem);
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--placeholder);
+}
+.thumb img,
+.thumb .art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: grid;
+}
+.thumb .art span {
+  font-size: 1.1rem;
+}
+.detail-title {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 400;
+}
+.detail-sub {
+  margin: 0.5rem 0 0;
+  color: var(--ink-2);
+}
+.detail-sub em {
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+}
+@media (max-width: 34rem) {
+  .detail-head {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Table of contents: narrow block with a left hairline. */
+.toc {
+  border-left: 1px solid var(--rule);
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  margin: 0 0 clamp(2rem, 5vw, 3rem);
+  max-width: 24rem;
+  font-size: 0.95rem;
+}
+.toc-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 0.5rem;
+}
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc ol ol {
+  padding-left: 1rem;
+  font-size: 0.92rem;
+}
+.toc a {
+  display: inline-flex;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  min-height: 1.9rem;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink-2);
+  transition: color 0.2s var(--ease);
+}
+.toc a:hover,
+.toc a[aria-current='true'] {
+  color: var(--accent);
+}
+.toc a[aria-current='true'] {
+  font-weight: 600;
+}
+.toc .num {
+  font-variant-numeric: tabular-nums;
+  min-width: 1.6rem;
+}
+
+.doc-section {
+  margin-bottom: clamp(2.5rem, 6vw, 3.5rem);
+  scroll-margin-top: 1.5rem;
+}
+.doc-section > h2 {
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  font-weight: 400;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ========================= Prose (rendered Markdown / LaTeX) ========================= */
+.prose {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  max-width: var(--reading);
+  overflow-wrap: break-word;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose .table-wrap,
+.prose figure,
+.prose .thm {
+  margin: 0 0 1.15em;
+}
+.prose h2 {
+  font-size: 1.65rem;
+  margin: 2em 0 0.6em;
+  scroll-margin-top: 1.5rem;
+}
+.prose h3 {
+  font-size: 1.3rem;
+  margin: 1.7em 0 0.5em;
+  scroll-margin-top: 1.5rem;
+}
+.prose h4 {
+  font-size: 1.1rem;
+  margin: 1.5em 0 0.4em;
+}
+.prose a {
+  color: var(--accent);
+}
+.prose li + li {
+  margin-top: 0.3em;
+}
+.prose blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1.1rem;
+  margin-left: 0;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.prose img {
+  display: block;
+  border-radius: 6px;
+  margin-inline: auto;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5em 0;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface-2);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+.prose pre {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  overflow-x: auto;
+  background: var(--surface) !important;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.prose pre.astro-code span {
+  color: var(--shiki-light);
+}
+:root[data-theme='dark'] .prose pre.astro-code span {
+  color: var(--shiki-dark);
+}
+.prose .table-wrap {
+  overflow-x: auto;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+.prose table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.prose th {
+  border-bottom-color: var(--rule-strong);
+  font-weight: 600;
+}
+.prose .footnotes,
+.prose section[data-footnotes] {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding-top: 1rem;
+}
+.prose .footnotes hr {
+  display: none;
+}
+.prose .citation {
+  color: var(--ink-2);
+}
+
+/* Math */
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 1em 0;
+}
+.eq-anchor {
+  display: block;
+  scroll-margin-top: 3rem;
+}
+.katex-error {
+  color: #b42318 !important;
+  background: #fde7e5;
+  border-radius: 3px;
+}
+
+/* Theorem-like blocks (Markdown :::theorem and LaTeX \begin{theorem}) */
+.thm {
+  position: relative;
+  padding: 1rem 1.25rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.thm > :last-child {
+  margin-bottom: 0;
+}
+.thm p {
+  margin: 0 0 0.75em;
+}
+.thm-label {
+  font-weight: 650;
+  font-style: normal;
+}
+.thm-theorem,
+.thm-lemma,
+.thm-proposition,
+.thm-corollary,
+.thm-conjecture,
+.thm-claim {
+  font-style: italic;
+}
+.thm-theorem .thm-label,
+.thm-lemma .thm-label,
+.thm-proposition .thm-label,
+.thm-corollary .thm-label,
+.thm-conjecture .thm-label,
+.thm-claim .thm-label {
+  font-style: normal;
+}
+.thm-definition {
+  border-left-color: var(--ink-2);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.thm-example,
+.thm-exercise,
+.thm-problem {
+  border-left: 3px dashed var(--ink-2);
+  background: transparent;
+}
+.thm-remark,
+.thm-note {
+  border-left-color: var(--rule);
+  background: transparent;
+  box-shadow: none;
+}
+.thm-proof,
+.thm-solution {
+  border-left: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+.thm-proof .thm-label,
+.thm-solution .thm-label,
+.thm-proof > p:first-child > em:first-child {
+  font-style: italic;
+  font-weight: 600;
+}
+.qed {
+  float: right;
+  margin-left: 1rem;
+  font-style: normal;
+  color: var(--ink-2);
+}
+.qed-line {
+  text-align: right;
+}
+
+/* ========================= Attachments ========================= */
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.file-row .file-main {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.file-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+a.file-name:hover {
+  color: var(--accent);
+}
+.file-meta {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.file-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.file-actions .btn {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.88rem;
+}
+.pdf-frame {
+  width: 100%;
+  height: min(80vh, 56rem);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  margin-top: 0.75rem;
+}
+.docx-preview {
+  max-height: 32rem;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.25rem 1.5rem;
+  margin-top: 0.75rem;
+  max-width: none;
+}
+@media (max-width: 40rem) {
+  /* Embedded PDFs are unusable on phones; the Open button opens the native viewer. */
+  .pdf-frame {
+    display: none;
+  }
+}
+
+/* ========================= Motion preferences ========================= */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}
+
+/* ========================= Print ========================= */
+@media print {
+  .site-header,
+  .site-footer,
+  .toc,
+  .theme-toggle,
+  .pdf-frame {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
+main:focus{outline:none}
+
+/* Figures (Markdown images with captions, LaTeX figure environments) */
+.prose figure {
+  margin-inline: 0;
+  text-align: center;
+}
+.prose figcaption {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  margin-top: 0.6rem;
+}
+.prose #refs {
+  font-size: 1rem;
+}
+.prose #refs > div {
+  margin-bottom: 0.6em;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.doc-section > h2 + .files {
+  border-top: 0;
+}

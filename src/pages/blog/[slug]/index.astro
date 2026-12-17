@@ -1,0 +1,161 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FormattedDate from '../../../components/FormattedDate.astro';
+import Icon from '../../../components/Icon.astro';
+import Attachments from '../../../components/Attachments.astro';
+import DocList from '../../../components/DocList.astro';
+import { getPublished, byDateDesc, tagUrl, getDocPages, getAttachments } from '../../../lib/content';
+import { withBase } from '../../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const posts = (await getPublished('blog')).sort(byDateDesc);
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const docs = await getDocPages('blog', post.id);
+const atts = getAttachments('blog', post.id);
+---
+<BaseLayout title={d.title} description={d.summary} image={d.image?.src} type="article">
+  <article class="container post">
+    <a class="back-link" href={withBase('blog/')}><Icon name="arrow-left" /> All posts</a>
+    <header class="post-head">
+      <h1 class="post-title">{d.title}</h1>
+      <div class="post-meta">
+        <p class="meta">
+          <FormattedDate date={d.date} />
+          {d.updated && <> · updated <FormattedDate date={d.updated} format="short" /></>}
+        </p>
+        {
+          d.tags.length > 0 && (
+            <ul class="tags" aria-label="Tags">
+              {d.tags.map((t) => (
+                <li>
+                  <a class="pill" href={tagUrl(t)}>
+                    {t}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    {
+      (docs.length > 0 || atts.length > 0) && (
+        <section class="doc-section attachments" aria-labelledby="files-h">
+          <h2 id="files-h">Files</h2>
+          {docs.length > 0 && <DocList docs={docs} />}
+          {atts.length > 0 && <Attachments items={atts} />}
+        </section>
+      )
+    }
+    <nav class="pager" aria-label="More posts">
+      {
+        older ? (
+          <a href={withBase(`blog/${older.id}/`)} class="older">
+            <span class="meta">← Older</span>
+            <span class="t">{older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        newer && (
+          <a href={withBase(`blog/${newer.id}/`)} class="newer">
+            <span class="meta">Newer →</span>
+            <span class="t">{newer.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+<style>
+  .post {
+    max-width: calc(var(--reading) + 2 * var(--gutter));
+  }
+  .post-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 2rem;
+    align-items: end;
+    padding: 1rem 0 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .post-title {
+    font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+    font-weight: 400;
+  }
+  .post-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+  .post-meta .meta {
+    margin: 0;
+    white-space: nowrap;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (max-width: 40rem) {
+    .post-head {
+      grid-template-columns: 1fr;
+    }
+    .post-meta {
+      text-align: left;
+      align-items: flex-start;
+    }
+    .tags {
+      justify-content: flex-start;
+    }
+  }
+  .attachments {
+    margin-top: 3rem;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+    padding: 0.5rem 0;
+  }
+  .pager .newer {
+    text-align: right;
+    grid-column: 2;
+  }
+  .pager .t {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+  .pager a:hover .t {
+    color: var(--accent);
+  }
+</style>

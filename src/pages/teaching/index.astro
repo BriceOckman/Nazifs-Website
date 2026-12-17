@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TeachingCard from '../../components/TeachingCard.astro';
+import { getPublished, byTermDesc } from '../../lib/content';
+
+const courses = (await getPublished('teaching')).sort(byTermDesc);
+const years = [...new Set(courses.map((c) => c.data.year))];
+---
+<BaseLayout title="Teaching" description="Courses taught, with syllabi, notes and homework.">
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">Teaching</h1>
+      <p class="page-lede">Courses I have taught or assisted with. Each page has the syllabus, notes and homework.</p>
+    </header>
+    {
+      years.map((year) => (
+        <section class="section" aria-labelledby={`y${year}`}>
+          <div class="year-head">
+            <h2 id={`y${year}`}>{year}</h2>
+          </div>
+          <div class="grid grid--3">
+            {courses
+              .filter((c) => c.data.year === year)
+              .map((c) => (
+                <TeachingCard course={c} />
+              ))}
+          </div>
+        </section>
+      ))
+    }
+    {courses.length === 0 && <p class="meta">No courses yet.</p>}
+  </div>
+</BaseLayout>
+<style>
+  .year-head {
+    border-bottom: 1.5px solid var(--rule-strong);
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    padding-bottom: 0.4rem;
+  }
+  .year-head h2 {
+    font-size: clamp(2.6rem, 7vw, 4.25rem);
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+</style>

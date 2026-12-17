@@ -1,0 +1,123 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Media from './Media.astro';
+import FormattedDate from './FormattedDate.astro';
+import { withBase } from '../lib/site.mjs';
+import { tagUrl } from '../lib/content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel: H = 'h2' } = Astro.props;
+const d = post.data;
+---
+<article class="post">
+  <a class="post-media" href={withBase(`blog/${post.id}/`)} tabindex="-1" aria-hidden="true">
+    <Media image={d.image} alt="" label={d.tags[0] ?? 'Note'} widths={[320, 640]} sizes="(max-width: 640px) 100vw, 260px" />
+  </a>
+  <span class="date-pill"><FormattedDate date={d.date} format="short" /></span>
+  <div class="post-body">
+    <H class="post-title"><a href={withBase(`blog/${post.id}/`)}>{d.title}</a></H>
+    {
+      d.tags.length > 0 && (
+        <ul class="post-tags" aria-label="Tags">
+          {d.tags.map((t) => (
+            <li>
+              <a class="pill" href={tagUrl(t)}>
+                {t}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="post-summary">{d.summary}</p>
+  </div>
+</article>
+<style>
+  .post {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(9rem, 16rem) 1fr;
+    grid-template-areas: 'media body';
+    gap: 1.25rem clamp(1.25rem, 3vw, 2.25rem);
+    padding-block: clamp(1.5rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .post:first-child {
+    padding-top: 0;
+  }
+  .post-media {
+    grid-area: media;
+    display: block;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--placeholder);
+    text-decoration: none;
+  }
+  .post-media :global(img),
+  .post-media :global(.art) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease);
+  }
+  .post:hover .post-media :global(img) {
+    transform: scale(1.03);
+  }
+  /* Date pill overlapping the bottom edge of the image. */
+  .date-pill {
+    grid-area: media;
+    align-self: end;
+    justify-self: start;
+    margin: 0 0 -0.9rem 0.75rem;
+    z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .post-body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .post-title {
+    font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+    font-weight: 400;
+  }
+  .post-title a {
+    text-decoration: none;
+  }
+  .post-title a:hover {
+    color: var(--accent);
+  }
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .post-summary {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  @media (max-width: 36rem) {
+    .post {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'media' 'body';
+      gap: 1.6rem;
+    }
+  }
+</style>

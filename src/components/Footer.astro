@@ -1,0 +1,93 @@
+---
+import Icon from './Icon.astro';
+import { site, withBase } from '../lib/site.mjs';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container foot">
+    <p class="who">{site.footer}</p>
+    <div class="links">
+      <ul class="icons">
+        {
+          site.social.map((s) => (
+            <li>
+              <a href={s.url} aria-label={s.label} title={s.label} rel="me noopener">
+                <Icon name={s.icon} />
+              </a>
+            </li>
+          ))
+        }
+        {
+          site.email && (
+            <li>
+              <a href={`mailto:${site.email}`} aria-label={`Email ${site.name}`} title="Email">
+                <Icon name="mail" />
+              </a>
+            </li>
+          )
+        }
+        <li>
+          <a href={withBase('rss.xml')} aria-label="Blog RSS feed" title="RSS feed">
+            <Icon name="rss" />
+          </a>
+        </li>
+      </ul>
+      {site.cv && <a class="btn cv" href={withBase(site.cv)}>CV</a>}
+    </div>
+  </div>
+  <div class="container fine">© {year} {site.name}</div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    margin-top: clamp(3rem, 8vw, 5rem);
+    padding-block: 1.5rem 2rem;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .who {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .icons {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .icons a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  .icons a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cv {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+    letter-spacing: 0.06em;
+  }
+  .fine {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: var(--ink-2);
+  }
+</style>

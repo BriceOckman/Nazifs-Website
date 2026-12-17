@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Media from './Media.astro';
+import { withBase } from '../lib/site.mjs';
+
+interface Props {
+  course: CollectionEntry<'teaching'>;
+}
+const { course } = Astro.props;
+const d = course.data;
+---
+<article class="card tcard">
+  <div class="card-media">
+    <Media image={d.image} alt={d.image_alt} label={d.number} sizes="(max-width: 600px) 100vw, 360px" />
+  </div>
+  <div class="card-body">
+    <p class="num">{d.number}</p>
+    <h3 class="card-title"><a class="card-link" href={withBase(`teaching/${course.id}/`)}>{d.name}</a></h3>
+    <p class="meta">{d.term} {d.year}{d.role && ` · ${d.role}`}</p>
+  </div>
+</article>
+<style>
+  /* 60% image / 40% text */
+  .tcard {
+    display: grid;
+    grid-template-rows: 3fr 2fr;
+    aspect-ratio: 4 / 4.6;
+  }
+  .tcard .card-media :global(img),
+  .tcard .card-media :global(.art) {
+    height: 100%;
+    min-height: 100%;
+  }
+  .tcard .card-body {
+    justify-content: center;
+    gap: 0.3rem;
+  }
+  .num {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .meta {
+    margin: 0;
+  }
+</style>

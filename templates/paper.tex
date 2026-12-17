@@ -1,0 +1,47 @@
+% Minimal LaTeX template that converts cleanly to a web page.
+% Put it in a project folder as paper.tex (plus paper.pdf compiled from it).
+%
+% Works well:   sections, theorem environments (\newtheorem), proofs, math,
+%               \label + \eqref / \ref, footnotes, \cite with references.bib,
+%               \includegraphics{figure.png}, simple tables, \newcommand macros.
+% Not on the web page (PDF still has them): TikZ/pgfplots (export as PNG/SVG
+% and use \includegraphics), custom packages/styles, complex tables, \input.
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+
+\title{Paper title}
+\author{Nazif Nafi}
+\author{Coauthor Name}
+\date{January 2027}
+
+\begin{document}
+\begin{abstract}
+One-paragraph abstract with math $x \in \R$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Text with a numbered equation
+\begin{equation}\label{eq:main}
+  \int_0^1 f(x)\,dx = 1,
+\end{equation}
+referenced as \eqref{eq:main}, and a citation \cite{key2020}.
+
+\begin{theorem}[Name]\label{thm:main}
+Statement.
+\end{theorem}
+
+\begin{proof}
+Proof.
+\end{proof}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
