@@ -24,6 +24,10 @@ social:
 # e.g. url: https://www.example.com  or  url: https://example.github.io/my-site
 url: ""
 
+# Keep search engines from indexing the site (placeholder content for now).
+# Set to false when the real content lands.
+noindex: true
+
 # LaTeX macros available in every math formula ($...$ and $$...$$) on the site.
 # Use single quotes so backslashes are kept as-is.
 math:

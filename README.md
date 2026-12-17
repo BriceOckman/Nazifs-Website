@@ -124,6 +124,8 @@ Yellow warnings (e.g. a TikZ diagram left out of the web version) do not block p
 
 - Repository **Settings → Pages → Source: GitHub Actions**. On a free GitHub plan the
   repository must be public.
+- While placeholder content is live, `noindex: true` in `site.yaml` keeps search
+  engines from indexing the site. Set it to `false` when the real content lands.
 - Only pushes to `main` are published. The site address and base path are detected
   automatically, so renaming or transferring the repository needs no changes.
   A custom domain on Pages is detected too; only for hosting elsewhere set `url:` in `site.yaml`.

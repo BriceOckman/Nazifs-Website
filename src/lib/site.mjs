@@ -27,6 +27,7 @@ const siteSchema = z.object({
     )
     .default([]),
   url: z.union([z.literal(''), z.url()]).default(''),
+  noindex: z.boolean().default(false),
   math: z
     .object({ macros: z.record(z.string().regex(/^\\[A-Za-z]+$/, 'macro names look like \\R'), z.string()).default({}) })
     .default({ macros: {} }),
